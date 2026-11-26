@@ -25,6 +25,9 @@ This file is maintained by Claude. Updates are typically triggered by the
 Last updated: 2026-10-03.
 
 * Current State
+- 2026-11-26 (from a bisos-pip/b session): every =<name>.here= in this repo is now =<name>.internal=
+  (=.here= is an https-only gTLD in Chrome; bisos-pip/banna AI-WorkPlan.org Stage 4, banna's
+  =tcpPorts.hereFqdn=). Text renamed, not tested here; AI-WorkPlan.org keeps =.here= as history.
 
   =bisos.postgres= is a starting point for making PostgreSQL the *bedrock* database of
   BISOS: the sole database, on which other capabilities (airflow, django-based packages,
@@ -103,7 +106,7 @@ Last updated: 2026-10-03.
   - *Sole database; bedrock layer.* Other packages converge on it. Tenants are a role plus a
     same-named database, reached by peer authentication from the like-named OS account: no
     secret anywhere. Only bedrock uses the =postgres= administrator account.
-  - *No authored systemd unit, no assemble step.* Debian's unit is used; there is no .here
+  - *No authored systemd unit, no assemble step.* Debian's unit is used; there is no .internal
     fqdn or vhost. =postgres-sysd.pcs= and =postgres-assemble.cs= were deleted.
   - *Walker order, not CBS-to-CBS invocation.* The CBM walker does the =bedrock=
     capabilityType first, under the =collective= realm.

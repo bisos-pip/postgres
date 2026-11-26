@@ -10,7 +10,7 @@ bedrock: A capability other capabilities are built on --- not a Service Componen
          and others are its tenants.
 p:  Platform    -- Materialization is based on Platform-BPO (Site-BPO is not used)
 
-The bundle is the sbom alone. There is no assemble step (no .here fqdn, no web
+The bundle is the sbom alone. There is no assemble step (no .internal fqdn, no web
 vhost) and no systemd unit is authored here: Debian's postgresql.service is
 used as is. Tenants declare their dependency with Requires=/After=
 postgresql.service in their own units.
