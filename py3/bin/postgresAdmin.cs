@@ -89,6 +89,8 @@ from bisos.common import csParam
 import collections
 ####+END:
 
+import subprocess
+
 _psql = "sudo -u postgres psql"      # administrator access: the postgres OS account, peer auth
 _maxConnections = 200                # baseline owned by the bedrock layer, see postgres-sbom.pcs
 
@@ -174,6 +176,9 @@ class examples(cs.Cmnd):
 
         cs.examples.menuChapter('=Full Overview=')
         cmnd('fullUpdate', comment=" # Show clusterInfo + tenantsInfo")
+
+        cs.examples.menuChapter('=Verification=')
+        cmnd('verify', comment=" # read-only: cluster, service, access, max_connections; last line ok|fail")
 
         return(cmndOutcome)
 
@@ -293,6 +298,60 @@ class tenantsInfo(cs.Cmnd):
         literal("sudo -u <tenant> psql -d <tenant> -c 'select current_user'   # no password involved")
 
         return cmndOutcome
+
+
+####+BEGIN: b:py3:cs:cmnd/classHead :cmndName "verify" :comment "the bedrock in place?" :extent "verify" :ro "cli" :parsMand "" :parsOpt "" :argsMin 0 :argsMax 0 :pyInv ""
+""" #+begin_org
+*  _[[elisp:(blee:menu-sel:outline:popupMenu)][±]]_ _[[elisp:(blee:menu-sel:navigation:popupMenu)][Ξ]]_ [[elisp:(outline-show-branches+toggle)][|=]] [[elisp:(bx:orgm:indirectBufOther)][|>]] *[[elisp:(blee:ppmm:org-mode-toggle)][|N]]*  CmndSvc-   [[elisp:(outline-show-subtree+toggle)][||]] <<verify>>  *the bedrock in place?*  =verify= ro=cli   [[elisp:(org-cycle)][| ]]
+#+end_org """
+class verify(cs.Cmnd):
+    cmndParamsMandatory = [ ]
+    cmndParamsOptional = [ ]
+    cmndArgsLen = {'Min': 0, 'Max': 0,}
+
+    @cs.track(fnLoc=True, fnEntry=True, fnExit=True)
+    def cmnd(self,
+             rtInv: cs.RtInvoker,
+             cmndOutcome: b.op.Outcome,
+    ) -> b.op.Outcome:
+        """the bedrock in place?"""
+        failed = b_io.eh.badOutcome
+        callParamsDict = {}
+        if self.invocationValidate(rtInv, cmndOutcome, callParamsDict, None).isProblematic():
+            return failed(cmndOutcome)
+####+END:
+        if self.cmndDocStr(f""" #+begin_org
+** [[elisp:(org-cycle)][| *CmndDesc:* | ]]  Read-only: a cluster online, postgresql.service active, the administrator's
+peer access, and max_connections at the bedrock baseline. Last line: postgres verify: ok|fail. The verifySpec
+of the CBM leaf collective/sysd/postgres.
+        #+end_org """): return(cmndOutcome)
+
+        def run(cmd: str) -> tuple[int, str]:
+            p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            return p.returncode, p.stdout.strip()
+
+        problems = []
+        rc, out = run("pg_lsclusters -h")
+        online = [line for line in out.splitlines() if " online" in line]
+        print(f"clusters: {out or 'none'}")
+        if rc != 0 or not online:
+            problems.append("no cluster online")
+        rc, out = run("systemctl is-active postgresql.service")
+        print(f"postgresql.service: {out}")
+        if out != "active":
+            problems.append("postgresql.service")
+        rc, out = run(f"{_psql} -tAc 'show max_connections'")
+        print(f"max_connections: {out or '(no access)'}")
+        if rc != 0 or not out.isdigit():
+            problems.append("administrator access")
+        elif int(out) < _maxConnections:
+            problems.append(f"max_connections {out} < {_maxConnections}")
+
+        if problems:
+            print(f"postgres verify: fail, {len(problems)} problem(s): {', '.join(problems)}")
+        else:
+            print("postgres verify: ok")
+        return cmndOutcome.set(opResults=not problems)
 
 
 

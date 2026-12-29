@@ -6,14 +6,16 @@
 postgres-cbs.pcs
 cbs: Capability Bundle Specification  -- Based on a cba-sysd.cs seed
 bedrock: A capability other capabilities are built on --- not a Service Component of its own.
-         PostgreSQL is the sole database of BISOS; airflow, django-based packages
+         PostgreSQL is the sole database of BISOS; airflow, netbox, django-based packages
          and others are its tenants.
 p:  Platform    -- Materialization is based on Platform-BPO (Site-BPO is not used)
 
-The bundle is the sbom alone. There is no assemble step (no .internal fqdn, no web
-vhost) and no systemd unit is authored here: Debian's postgresql.service is
-used as is. Tenants declare their dependency with Requires=/After=
-postgresql.service in their own units.
+The bundle is the sbom, then Debian's postgresql.service as a pkgd unit (its unit file comes
+with the package; none is authored here): enabled and started. There is no assemble step (no
+.internal fqdn, no web vhost). Tenants provision their own role and database, and declare
+their dependency with Requires=/After= postgresql.service in their own units.
+Planted as the CBM leaf sys/cbm/collective/sysd/postgres (bro_rawBisos), walked before
+collective/hereWeb, so that airflow and netbox find the server.
 #+end_org """
 
 from bisos.capability import cba_sysd_seed
@@ -21,16 +23,15 @@ from bisos.capability import cba_seed
 
 
 cba_seed.setup(
-    seedType="bedrock",
+    seedType="systemd",  # the pkgd unit, by cba_sysd_seed.setup
     loader=None,
     sbom="postgres-sbom.pcs",
     assemble=None,
     materialize=None,
 )
 
-# No units: the sysd seed is only the host of the generic cbs_* verbs.
 cba_sysd_seed.setup(
-    sysdUnitsList=[],
+    sysdUnitsList=[cba_sysd_seed.sysdUnitPkgd("postgresql")],
 )
 
 cba_sysd_seed.plantWithWhich("cba-sysd.cs")

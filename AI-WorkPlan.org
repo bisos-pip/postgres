@@ -166,6 +166,25 @@ walker (=bisos.fileObj= / =bisos.capability=) process it before the other types.
 README lists the capability types and needs the new one. Check how the walker orders types
 today. Do not edit the =cba_*= files (non-invasive rule).
 ----- AI Results: ------
+<2026-12-29 Tue> Done (from a bisos-pip/av session), as Mohsen decided: the leaf is
+=collective/sysd/postgres=, not a =bedrock= capabilityType. Its machinery is =sysd= (Debian's
+=postgresql.service= as a pkgd unit), and the order comes from the walk, not from a type:
+- =postgres-cbs.pcs=: =seedType= =systemd=, =sysdUnitsList= =[sysdUnitPkgd("postgresql")]= (enabled and
+  started by =cbs_materialize= after the sbom); still no assemble. Needs bisos.capability 0.32 (pkgd units).
+- =postgresAdmin.cs -i verify= (new, read-only): a cluster online, the unit active, the administrator's
+  peer access, =max_connections= at least 200; last line =postgres verify: ok|fail=.
+- bro_rawBisos: =collective/sysd/ftoBranchProc.spcs= (=branchesOrdered= postgres, =leavesOrdered = []=),
+  the leaf =collective/sysd/postgres/= (=cbsSpec= =postgres-cbs.pcs= by basename, =cbmBootstrap-sbom.pcs=
+  =pp("bisos.postgres")=, =verifyUnits= postgresql, =verifySpec= =postgresAdmin.cs -i verify=), gate =enabled=.
+- bisos.capability =sysCbmManage_csu.py=: =earlierWalkRoots= = =collective/induct=, =collective/sysd=, walked
+  before =collective/hereWeb= by =fullyMaterialize= and =fullyVerify=.
+- The catalog (bxGenesis/start =rawBisosCBMs/README.org=): a =collective/sysd/= table, the scope line.
+Tested here (a container; no materialize): the CBS's =cbs_type= (systemd) and menu (the unit listed); at the
+leaf =cbm_control= (enabled) and =cbm_verify= (ok, 2 checks); =fto_treeList= of the branch; =fullyVerify=
+(postgres, airflow and netbox ok); the capability suite 88/88.
+Not done: a materialize from the leaf, on a fresh VM (where the sbom installs the server); a release
+(the PyPI 0.11 CBS has no unit and =postgresAdmin.cs= no =verify=, so a host on the release fails the verify).
+The old =py3/bin/cbmProc-postgres.spcs= (an unplanted pointer) is left as is.
 
 ** TODO [#B] <<1.5>> Cluster-wide concerns the bedrock layer must own :aiAndMe:
 SCHEDULED: <2026-10-03 Sat>
@@ -202,6 +221,12 @@ the =/etc/default/airflow= connection string and the pip drivers; reduce
 =airflowPostgresSetup= to a call of the 1.2 interface; keep a cheap "cluster is up" assertion.
 Related there: 4.5 and 4.6. Also correct the stale "four units" text noted in its DevStatus.
 ----- AI Results: ------
+<2026-12-29 Tue> Done (from a bisos-pip/av session), without waiting for 1.2: =airflow-sbom.pcs= no
+longer installs =postgresql= or =libpq-dev=, nor starts the cluster or sets =max_connections=;
+=airflowPostgresSetup= first asserts a cluster is online (else "needs bisos.postgres's server first", exit
+1), then makes the role and the database as before. The account, the connection string and the pip
+drivers are unchanged. airflow's README and airflowUsage panel say where the server comes from. Tested:
+=py_compile=, =aptPkgs_list=; not materialized. The "four units" text was not looked at.
 
 ** TODO [#B] <<1.9>> Write =dbeaver-sbom.pcs= and wire it into =postgres-sbom.pcs= :aiAndMe:
 SCHEDULED: <2026-10-03 Sat>

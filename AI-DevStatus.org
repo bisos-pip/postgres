@@ -25,6 +25,10 @@ This file is maintained by Claude. Updates are typically triggered by the
 Last updated: 2026-10-03.
 
 * Current State
+- 2026-12-29 (from a bisos-pip/av session; not released): postgres is planted as the CBM leaf
+  =collective/sysd/postgres= in bro_rawBisos (gate =enabled=), walked before =collective/hereWeb=, and is
+  the server of airflow and netbox (Mohsen). =postgres-cbs.pcs= is of type =systemd= with
+  =postgresql.service= as a pkgd unit; =postgresAdmin.cs -i verify= is new. AI-WorkPlan.org 1.4 and 1.8.
 - 2026-11-26 (from a bisos-pip/b session): every =<name>.here= in this repo is now =<name>.internal=
   (=.here= is an https-only gTLD in Chrome; bisos-pip/banna AI-WorkPlan.org Stage 4, banna's
   =tcpPorts.hereFqdn=). Text renamed, not tested here; AI-WorkPlan.org keeps =.here= as history.

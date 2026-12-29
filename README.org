@@ -21,11 +21,12 @@ capability that needs a database converge on it, each as a *tenant*. In the BISO
 capabilities co-exist consistently on one host (typically one of several multi-tenant VMs),
 and a single, well-known database layer is what lets them do so.
 
-The package is a BISOS Capability Bundle (CBS/CBM). A planted pointer leaf
-(=cbmProc.spcs= at =sys/cbm/collective/bedrock/postgres/=) subprocess-invokes a Capability
-Bundle Specification (=postgres-cbs.pcs=), whose bundle is the package installation
-(=postgres-sbom.pcs=). The CBM walker processes the =bedrock= capabilityType before all
-other capability types, so tenants find the cluster already running.
+The package is a BISOS Capability Bundle (CBS/CBM). A planted pointer leaf (=cbmProc.spcs= at
+=sys/cbm/collective/sysd/postgres/= in bro_rawBisos) subprocess-invokes a Capability Bundle
+Specification (=postgres-cbs.pcs=, of type =systemd=): the package installation (=postgres-sbom.pcs=),
+then Debian's =postgresql.service= as a pkgd unit, enabled and started. =sysCbmManage.cs= walks
+=collective/sysd= before =collective/hereWeb= and =site/=, so tenants (airflow, netbox) find the cluster
+already running. The leaf's =verifySpec= is =postgresAdmin.cs -i verify=.
 
 #+BEGIN: b:org:pypi:readme/pkgDocumentation :pkgName "postgres-cs" :comment "basic"
 
@@ -108,10 +109,12 @@ pipx install bisos.postgres
 
 The following commands are made available:
 
-- =postgresAdmin.cs= --- read-only information about this host's cluster and its tenants.
+- =postgresAdmin.cs= --- read-only information about this host's cluster and its tenants; =-i verify=
+  checks the bedrock (a cluster online, the unit active, administrator access, =max_connections=),
+  last line =postgres verify: ok|fail=.
 - =quickPostgres.cs= --- direct-command cheat sheet for =psql=, =pg_*= and the =postgresql= service.
-- =postgres-cbs.pcs= --- Capability Bundle Specification: declares the sbom.
-- =cbmProc-postgres.spcs= --- planted CBM pointer that materializes the CBS at this host.
+- =postgres-cbs.pcs= --- Capability Bundle Specification: the sbom, then the pkgd unit =postgresql=.
+- =cbmProc-postgres.spcs= --- an older, unplanted CBM pointer; the leaf is in bro_rawBisos.
 - =postgres-sbom.pcs= --- package installation via [[https://github.com/bisos-pip/sbom][bisos.sbom]].
 - =dbClients-sbom.pcs= --- the database clients, run by =postgres-sbom.pcs=; and =dbeaver-sbom.pcs=, the DBeaver Community Edition client, run by it.
 
@@ -179,9 +182,9 @@ expanded as the package develops):
 - =py3/bin/postgres-sbom.pcs= --- package installation: server, client headers, cluster running with the connection baseline.
 - =py3/bin/dbClients-sbom.pcs= --- the database clients: =postgresql-client=, and =dbeaver-sbom.pcs=; stands alone, and is pulled in by =postgres-sbom.pcs=.
 - =py3/bin/dbeaver-sbom.pcs= --- DBeaver Community Edition: the vendor apt source and the package; pulled in by =dbClients-sbom.pcs=.
-- =py3/bin/postgres-cbs.pcs= --- CBS declaring the bundle (the sbom alone: no assemble step, no units).
-- =py3/bin/cbmProc-postgres.spcs= --- planted CBM pointer leaf for =sys/cbm/collective/bedrock/postgres/=.
-- =py3/bin/postgresAdmin.cs= --- cluster and tenants information (clusterInfo, tenantsInfo, fullUpdate).
+- =py3/bin/postgres-cbs.pcs= --- CBS declaring the bundle (the sbom, then the pkgd unit =postgresql=; no assemble).
+- =py3/bin/cbmProc-postgres.spcs= --- an older CBM pointer; the planted leaf is =sys/cbm/collective/sysd/postgres/= (bro_rawBisos).
+- =py3/bin/postgresAdmin.cs= --- cluster and tenants information (clusterInfo, tenantsInfo, fullUpdate), and =verify=.
 - =py3/bin/quickPostgres.cs= --- direct-command cheat sheet.
 - =py3/bisos/postgres/= --- the library surface; empty so far.
 - =py3/tests/verify.sh= --- smoke test for the command services.
